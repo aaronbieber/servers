@@ -12,6 +12,8 @@
       resume.aaronbieber.com:
       aaronbieber.art:
       aaronbieber.coach:
+        redirect_domain: "theaaronapproach.com"
+      theaaronapproach.com:
       blog.aaronbieber.coach:
         redirect_domain: "thecuriousleader.work"
       thecuriousleader.work:
