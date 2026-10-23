@@ -25,3 +25,19 @@ system are configured in `ha_relay.yml`.
 ```
 % ansible-playbook -i hosts -K ha_relay.yml
 ```
+
+## Finger
+
+A finger server (port 79) that serves the latest post from the status site, via
+a systemd socket-activated responder. It reads the newest
+`status.aaronbieber.com/htdocs/posts/*/post.txt` at request time (those files
+are produced by the status Hugo build and uploaded with the rest of the site),
+and answers with a placeholder message if the site or posts aren't there, so it
+is safe to deploy before the status site exists on a new server.
+
+```
+% ansible-playbook -i hosts -K finger.yml
+```
+
+Remember that TCP port 79 must be open in the firewall and forwarded to the
+web host.

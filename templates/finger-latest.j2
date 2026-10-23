@@ -1,0 +1,28 @@
+#!/bin/bash
+# {{ ansible_managed }}
+#
+# Finger responder: prints the latest post from the status site. Run once per
+# connection by finger@.service, with the socket on stdin/stdout.
+#
+# Never fails: if the site or its text posts are missing, say so and exit 0.
+export LC_ALL=C
+
+posts_dir="{{ finger_posts_dir }}"
+
+# Consume the client's query line (ignored) so we don't reset the connection
+# with unread data. Don't wait forever for it.
+read -r -t 5 _ || true
+
+# Directory names are timestamps, so the glob's sort order is chronological.
+latest=""
+for f in "$posts_dir"/*/post.txt; do
+    [ -f "$f" ] && latest="$f"
+done
+
+if [ -n "$latest" ]; then
+    head -c 65536 -- "$latest" 2>/dev/null | sed 's/$/\r/'
+else
+    printf 'No status update is available right now.\r\n'
+fi
+
+exit 0

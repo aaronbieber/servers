@@ -1,4 +1,4 @@
-.PHONY: websites harelay default renew
+.PHONY: websites harelay default renew finger
 
 default: websites
 
@@ -13,3 +13,6 @@ renew:
 
 harelay:
 	ansible-playbook -i hosts -K ha_relay.yml
+
+finger:
+	ansible-playbook -i hosts -K finger.yml

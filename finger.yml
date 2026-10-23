@@ -1,0 +1,47 @@
+---
+# Finger server that serves the latest post from the status site.
+#
+# This deliberately does not depend on the status site: the responder looks up
+# the newest posts/*/post.txt in the status htdocs at request time, and falls
+# back to a placeholder message if the site (or any post) isn't there yet.
+- hosts: web
+  become: true
+  remote_user: airborne
+  vars:
+    finger_posts_dir: /var/www/status.aaronbieber.com/htdocs/posts
+    finger_script: /usr/local/bin/finger-latest
+
+  tasks:
+    - name: "[finger] install responder script"
+      template:
+        src: templates/finger-latest.j2
+        dest: "{{ finger_script }}"
+        owner: root
+        group: root
+        mode: "u=rwx,g=rx,o=rx"
+
+    - name: "[finger] install socket unit"
+      template:
+        src: templates/finger.socket.j2
+        dest: /etc/systemd/system/finger.socket
+        owner: root
+        group: root
+        mode: "u=rw,g=r,o=r"
+
+    - name: "[finger] install service unit"
+      template:
+        src: templates/finger@.service.j2
+        dest: /etc/systemd/system/finger@.service
+        owner: root
+        group: root
+        mode: "u=rw,g=r,o=r"
+
+    - name: "[finger] reload systemd"
+      systemd:
+        daemon_reload: true
+
+    - name: "[finger] enable and start socket"
+      systemd:
+        name: finger.socket
+        enabled: true
+        state: started

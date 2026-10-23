@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Finger responder
+
+[Service]
+ExecStart={{ finger_script }}
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+DynamicUser=yes
+RuntimeMaxSec=10
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

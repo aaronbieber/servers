@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Finger socket
+
+[Socket]
+ListenStream=79
+Accept=yes
+MaxConnections=64
+MaxConnectionsPerSource=5
+
+[Install]
+WantedBy=sockets.target
