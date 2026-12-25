@@ -32,16 +32,6 @@ site first:
 % ansible-playbook -i hosts -K dns01.yml
 ```
 
-## Home Automation Relay
-
-I use a client/server pair I wrote in Go to relay home automation commands from
-"the cloud" to my house. The various moving parts to the hosted side of that
-system are configured in `ha_relay.yml`.
-
-```
-% ansible-playbook -i hosts -K ha_relay.yml
-```
-
 ## Finger
 
 A finger server (port 79) that serves the latest post from the status site, via

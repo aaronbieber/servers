@@ -1,4 +1,4 @@
-.PHONY: websites harelay default dns01 finger
+.PHONY: websites default dns01 finger
 
 default: websites
 
@@ -10,9 +10,6 @@ rpi:
 
 dns01:
 	ansible-playbook -i hosts -K dns01.yml
-
-harelay:
-	ansible-playbook -i hosts -K ha_relay.yml
 
 finger:
 	ansible-playbook -i hosts -K finger.yml
