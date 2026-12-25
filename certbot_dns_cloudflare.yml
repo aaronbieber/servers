@@ -1,0 +1,26 @@
+# Certbot's Cloudflare DNS plugin and its API token (Zone:DNS:Edit).
+# The token is read from a file on the machine running Ansible, never from the repository.
+- name: allow certbot plugins to run as root
+  command: snap set certbot trust-plugin-with-root=ok
+
+- name: ensure the certbot Cloudflare DNS plugin is installed
+  command: snap install certbot-dns-cloudflare
+  args:
+    creates: /snap/certbot-dns-cloudflare
+
+- name: create the certbot secrets directory
+  file:
+    path: /root/.secrets
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: install the Cloudflare API token
+  copy:
+    dest: /root/.secrets/cloudflare.ini
+    content: "dns_cloudflare_api_token = {{ lookup('file', '~/.cloudflare_ansible_dns-01_token') | trim }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true

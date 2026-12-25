@@ -1,0 +1,23 @@
+---
+# Sites served by the web host; used by websites.yml and dns01.yml.
+sites:
+  aaronbieber.com:
+    www_domain: www.aaronbieber.com
+  blog.aaronbieber.com:
+  deck.aaronbieber.com:
+  status.aaronbieber.com:
+  resume.aaronbieber.com:
+  aaronbieber.art:
+  aaronbieber.coach:
+    redirect_domain: "theaaronapproach.com"
+  theaaronapproach.com:
+  blog.aaronbieber.coach:
+    redirect_domain: "thecuriousleader.work"
+  thecuriousleader.work:
+  nathanbieber.com:
+  singleservingphoto.com:
+    www_domain: www.singleservingphoto.com
+  bitdepth.show:
+  therebelweb.org:
+  deleteyourdefaults.show:
+  ascentclimbing.app:

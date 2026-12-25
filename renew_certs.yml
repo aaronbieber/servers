@@ -1,7 +1,0 @@
----
-- hosts: web
-  become: true
-  remote_user: airborne
-  tasks:
-    - name: renew all certbot certificates
-      command: /root/certbot-auto renew

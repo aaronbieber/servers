@@ -2,28 +2,8 @@
 - hosts: web
   become: true
   remote_user: airborne
-  vars:
-    sites:
-      aaronbieber.com:
-        www_domain: www.aaronbieber.com
-      blog.aaronbieber.com:
-      deck.aaronbieber.com:
-      status.aaronbieber.com:
-      resume.aaronbieber.com:
-      aaronbieber.art:
-      aaronbieber.coach:
-        redirect_domain: "theaaronapproach.com"
-      theaaronapproach.com:
-      blog.aaronbieber.coach:
-        redirect_domain: "thecuriousleader.work"
-      thecuriousleader.work:
-      nathanbieber.com:
-      singleservingphoto.com:
-        www_domain: www.singleservingphoto.com
-      bitdepth.show:
-      therebelweb.org:
-      deleteyourdefaults.show:
-      ascentclimbing.app:
+  vars_files:
+    - vars/sites.yml
 
   tasks:
     - include_tasks: nginx_setup.yml
@@ -60,26 +40,12 @@
         group: www-data
         mode: "u=rwx,g=rwx,o=rX,g+s"
 
-    - name: create ssl config dir
-      file:
-        path: /etc/nginx/sites-ssl-available
-        state: directory
-        owner: root
-        group: root
-        mode: "u=rwx,g=rx,o=rx"
+    # Certificates first: DNS-01 needs nothing from nginx, so each site gets
+    # its HTTPS configuration in one pass.
+    - include_tasks: certbot_dns_cloudflare.yml
 
-    - name: remove ssl configs enabled dir
-      file:
-        path: /etc/nginx/sites-ssl-enabled
-        state: absent
-
-    - name: (re-)create ssl configs enabled dir
-      file:
-        path: /etc/nginx/sites-ssl-enabled
-        state: directory
-        owner: root
-        group: root
-        mode: "u=rwx,g=rx,o=rx"
+    - include_tasks: site_ssl_cert_request.yml
+      with_dict: "{{ sites }}"
 
     - include_tasks: site_root.yml
       with_dict: "{{ sites }}"
@@ -87,17 +53,22 @@
     - include_tasks: site_config.yml
       with_dict: "{{ sites }}"
 
-    - include_tasks: site_ssl_config.yml
-      with_dict: "{{ sites }}"
+    - name: remove the old separate SSL config directories
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/nginx/sites-ssl-available
+        - /etc/nginx/sites-ssl-enabled
 
-    - name: restart nginx
-      service: name=nginx state=restarted
+    - name: log real visitor addresses behind the Cloudflare proxy
+      template:
+        src: templates/cloudflare-real-ip.conf.j2
+        dest: /etc/nginx/conf.d/cloudflare-real-ip.conf
 
-    - include_tasks: site_ssl_cert_request.yml
-      with_dict: "{{ sites }}"
+    - name: check the nginx configuration
+      command: nginx -t
+      changed_when: false
 
-    - include_tasks: site_ssl_config_enable.yml
-      with_dict: "{{ sites }}"
-
-    - name: restart nginx
-      service: name=nginx state=restarted
+    - name: reload nginx
+      service: name=nginx state=reloaded

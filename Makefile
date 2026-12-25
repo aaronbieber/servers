@@ -1,4 +1,4 @@
-.PHONY: websites harelay default renew finger
+.PHONY: websites harelay default dns01 finger
 
 default: websites
 
@@ -8,8 +8,8 @@ websites:
 rpi:
 	ansible-playbook -i hosts -K rpi.yml
 
-renew:
-	ansible-playbook -i hosts -K renew_certs.yml
+dns01:
+	ansible-playbook -i hosts -K dns01.yml
 
 harelay:
 	ansible-playbook -i hosts -K ha_relay.yml

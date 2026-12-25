@@ -1,4 +1,22 @@
-- name: "{{ item.key }}: request SSL certificate"
-  command: /usr/bin/certbot certonly --nginx --agree-tos -m aaron@aaronbieber.com -n -d {{ item.key }}{% if item.value.www_domain is defined %} -d {{ item.value.www_domain }}{% endif %}
-  args:
-    creates: /etc/letsencrypt/live/{{ item.key }}/fullchain.pem
+# Request a certificate by DNS-01, or convert one that still renews another way.
+# Limit to one site with: -e only_site=example.com
+# Test without saving anything: -e certbot_extra=--dry-run
+- name: "{{ item.key }}: check how the certificate renews"
+  command: grep -qs "^authenticator = dns-cloudflare" /etc/letsencrypt/renewal/{{ item.key }}.conf
+  register: renews_by_dns
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: only_site is not defined or item.key == only_site
+
+- name: "{{ item.key }}: request SSL certificate (DNS-01)"
+  command: >-
+    /usr/bin/certbot certonly -n --agree-tos -m aaron@aaronbieber.com
+    --dns-cloudflare --dns-cloudflare-credentials /root/.secrets/cloudflare.ini
+    --deploy-hook "systemctl reload nginx"
+    --cert-name {{ item.key }} --expand --renew-with-new-domains --force-renewal
+    -d {{ item.key }}{% if item.value.www_domain is defined %} -d {{ item.value.www_domain }}{% endif %}
+    {{ certbot_extra | default('') }}
+  when:
+    - only_site is not defined or item.key == only_site
+    - renews_by_dns.rc != 0

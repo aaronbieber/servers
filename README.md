@@ -16,6 +16,22 @@ static websites and they are all configured in the `websites.yml` playbook:
 Until I figure out some better way, use `-K` to prompt for the root password 
 interactively.
 
+### Certificates
+
+Certificates come from Let's Encrypt by DNS-01, through Cloudflare. The API
+token (`Zone:DNS:Edit`) is read from `~/.cloudflare_ansible_dns-01_token` on
+the machine running Ansible; it is not in this repository. Certbot renews on its
+own and reloads nginx.
+
+To convert existing certificates without touching the nginx configuration, one
+site first:
+
+```
+% ansible-playbook -i hosts -K dns01.yml -e only_site=aaronbieber.art -e certbot_extra=--dry-run
+% ansible-playbook -i hosts -K dns01.yml -e only_site=aaronbieber.art
+% ansible-playbook -i hosts -K dns01.yml
+```
+
 ## Home Automation Relay
 
 I use a client/server pair I wrote in Go to relay home automation commands from

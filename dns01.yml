@@ -1,0 +1,17 @@
+---
+# Move certificates to DNS-01 without touching the nginx configuration.
+# One site first:  ansible-playbook -i hosts -K dns01.yml -e only_site=aaronbieber.art
+- hosts: web
+  become: true
+  remote_user: airborne
+  vars_files:
+    - vars/sites.yml
+
+  tasks:
+    - include_tasks: certbot_dns_cloudflare.yml
+
+    - include_tasks: site_ssl_cert_request.yml
+      with_dict: "{{ sites }}"
+
+    - name: reload nginx
+      service: name=nginx state=reloaded
